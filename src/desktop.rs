@@ -1,6 +1,7 @@
 //! The window: starts the application, hands the calls of the page to it, and stops it with the window.
 
 use std::{
+    io::IsTerminal,
     marker::PhantomData,
     net::SocketAddr,
     process::ExitCode,
@@ -60,6 +61,7 @@ pub struct DesktopApp<M> {
     tauri: Vec<Customize>,
     listen: Option<SocketAddr>,
     shutdown_timeout: Duration,
+    error_dialog: bool,
     module: PhantomData<fn() -> M>,
 }
 
@@ -74,6 +76,7 @@ impl<M: Module> DesktopApp<M> {
             tauri: Vec::new(),
             listen: None,
             shutdown_timeout: SHUTDOWN_TIMEOUT,
+            error_dialog: true,
             module: PhantomData,
         }
     }
@@ -141,6 +144,17 @@ impl<M: Module> DesktopApp<M> {
         self
     }
 
+    /// Says whether a native dialog tells that the application could not start; it does unless set to `false`. It
+    /// shows only when stderr is not a terminal, and it names no reason: that stays in stderr and the log. Turn it
+    /// off for a kiosk, or for a service that starts the application again. On Linux a failure of Tauri's own
+    /// `build`, such as a plugin that refuses to start, shows none: the dialog could not open any more. The
+    /// counterpart of `dialog.showErrorBox` of Electron.
+    #[must_use]
+    pub fn error_dialog(mut self, shown: bool) -> Self {
+        self.error_dialog = shown;
+        self
+    }
+
     /// Runs the application until its last window closes, on the runtime of Tauri (`bootstrap()`). Returns a
     /// failure when it cannot start or stop, and writes why to stderr and to the log. Otherwise returns the code
     /// given to `AppHandle::exit`, or success.
@@ -154,20 +168,26 @@ impl<M: Module> DesktopApp<M> {
     pub fn run(mut self) -> ExitCode {
         let package = self.context.package_info().name.clone();
         apply_window(self.context.config_mut(), &self.window, &package);
+        let windows = &self.context.config().app.windows;
+        let title = windows.iter().find(|window| window.label == MAIN);
+        let alert = Alert {
+            enabled: self.error_dialog,
+            title: title.map_or(package, |window| window.title.clone()),
+        };
         let slot = Arc::new(WindowSlot::default());
         let (timeout, listen) = (self.shutdown_timeout, self.listen);
         let limit = stop_limit(timeout, listen.is_some());
         // Before the modules are created, so that no signal of the start is lost (AP-R26).
         let mut signals = match async_runtime::block_on(async { Signals::new() }) {
             Ok(signals) => signals,
-            Err(error) => return not_started(&error),
+            Err(error) => return alert.not_started(&error),
         };
         let start = start::<M>(self.configure, listen, timeout, &slot, &mut signals);
         let running = match async_runtime::block_on(start) {
             Ok(Some(running)) => running,
             // A signal ended the start; that is a stop as any other.
             Ok(None) => return ExitCode::SUCCESS,
-            Err(error) => return not_started(&error),
+            Err(error) => return alert.not_started(&error),
         };
 
         let mut builder = tauri::Builder::default();
@@ -181,7 +201,7 @@ impl<M: Module> DesktopApp<M> {
             Ok(window) => window,
             Err(error) => {
                 stop_here(running, limit);
-                return not_started(&error);
+                return alert.not_built(&error);
             }
         };
 
@@ -348,11 +368,35 @@ impl Deadline {
     }
 }
 
-/// Reports a failure before the window (AP-R23) and returns the exit code for it.
-fn not_started(error: &dyn std::fmt::Display) -> ExitCode {
-    tracing::error!("the application could not start: {error}");
-    eprintln!("the application could not start: {error}");
-    ExitCode::FAILURE
+/// How a failed start is told.
+struct Alert {
+    /// Whether the dialog is wanted.
+    enabled: bool,
+    /// The title of the window `main`.
+    title: String,
+}
+
+impl Alert {
+    /// Reports a failure before the window (AP-R23), shows the dialog when nobody reads stderr (AP-R36), and
+    /// returns the exit code for it. What had started must be stopped before (AP-R38).
+    fn not_started(&self, error: &dyn std::fmt::Display) -> ExitCode {
+        self.report(error, false)
+    }
+
+    /// Like [`not_started`](Self::not_started), for a failure of `build`, after which Tauri has started the window
+    /// system.
+    fn not_built(&self, error: &dyn std::fmt::Display) -> ExitCode {
+        self.report(error, true)
+    }
+
+    /// Writes the failure to the log and to stderr, then tries the dialog.
+    fn report(&self, error: &dyn std::fmt::Display, started: bool) -> ExitCode {
+        tracing::error!("the application could not start: {error}");
+        eprintln!("the application could not start: {error}");
+        let is_terminal = std::io::stderr().is_terminal();
+        dialog::tell(self.enabled, is_terminal, started, &self.title);
+        ExitCode::FAILURE
+    }
 }
 
 /// Stops the application, and returns `false` when a hook or a server failed.
@@ -474,6 +518,9 @@ fn apply_window(config: &mut Config, options: &WindowOptions, package: &str) {
         window.resizable = options.resizable.unwrap_or(window.resizable);
     }
 }
+
+#[path = "dialog.rs"]
+mod dialog;
 
 #[cfg(test)]
 #[path = "desktop_tests.rs"]

@@ -17,6 +17,8 @@ pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.1.
 pravel-app-macros = { path = "macros", version = "=0.1.0" }
 proc-macro2 = "1"
 quote = "1"
+# The dialog of a failed start (AP-R36). `gtk3` is the GTK that Tauri loads already.
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
 serde = "1"
 serde_json = "1"
 syn = { version = "2", features = ["full"] }
@@ -58,13 +60,14 @@ workspace = true
 [features]
 default = ["desktop"]
 # The window, on Tauri 2. Without it the crate has no Tauri and needs no system library, which is how tests run.
-desktop = ["dep:tauri"]
+desktop = ["dep:tauri", "dep:rfd"]
 # For the tests of this crate only: the mock runtime of Tauri, when Tauri is there at all.
 __test = ["tauri?/test"]
 
 [dependencies]
 pravel.workspace = true
 pravel-app-macros.workspace = true
+rfd = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 tauri = { workspace = true, optional = true }

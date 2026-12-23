@@ -109,6 +109,7 @@ pub fn command(_arguments: TokenStream, item: TokenStream) -> TokenStream {
 /// | `configure` | A function or closure that changes the `App`, for example with `use_global_pipes` |
 /// | `tauri` | A function or closure that changes the builder of Tauri: plugins, menus, `setup` |
 /// | `listen` | An address with a port, such as `"127.0.0.1:3000"`, to serve the HTTP routes too |
+/// | `error_dialog` | A `bool`: whether a dialog tells the user that the application could not start |
 ///
 /// The package has `tauri` as a dependency of its own, `tauri-build` in its `build.rs`, and a `tauri.conf.json`.
 #[proc_macro_attribute]

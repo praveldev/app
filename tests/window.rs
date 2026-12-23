@@ -8,7 +8,7 @@ use std::{
     borrow::Cow,
     io::{BufRead, BufReader, Read},
     net::{SocketAddr, TcpListener},
-    process::{Command, ExitCode, Stdio},
+    process::{Child, Command, ExitCode, Stdio},
     sync::{Arc, mpsc},
     thread,
     time::{Duration, Instant},
@@ -261,7 +261,9 @@ impl OnModuleInit for Hooks {
     async fn on_module_init(&self) -> Result<()> {
         println!("hook: init");
         match scenario().as_str() {
-            "init-fail" => return Err(std::io::Error::other("no database").into()),
+            "init-fail" | "dialog-init-fail" | "dialog-blocked" => {
+                return Err(std::io::Error::other("no database").into());
+            }
             "slow-init" => tokio::time::sleep(Duration::from_secs(25)).await,
             "blocked-init" => thread::sleep(Duration::from_secs(25)),
             _ => {}
@@ -285,6 +287,12 @@ impl OnApplicationShutdown for Hooks {
     /// Prints its name.
     async fn on_application_shutdown(&self, _: Option<ShutdownSignal>) -> Result<()> {
         println!("hook: shutdown");
+        if scenario() == "dialog-blocked" {
+            // As many as the workers: nothing of the runtime runs once these have started.
+            for _ in 0..2 {
+                tokio::spawn(async { thread::sleep(Duration::from_secs(25)) });
+            }
+        }
         Ok(())
     }
 }
@@ -338,6 +346,8 @@ fn application() -> ExitCode {
         .title("pravel-app test")
         .width(360.0)
         .height(160.0)
+        // Stderr is captured here, so a failed start would wait for someone to close the dialog.
+        .error_dialog(scenario().starts_with("dialog-"))
         .shutdown_timeout(match scenario().starts_with("title") {
             true => Duration::from_secs(3),
             false => Duration::from_millis(300),
@@ -350,6 +360,14 @@ fn application() -> ExitCode {
             }
         })
         .tauri(|builder| {
+            let builder = match scenario() == "dialog-build" {
+                true => builder.plugin(
+                    tauri::plugin::Builder::<Wry>::new("failing")
+                        .setup(|_, _| Err("the plugin refused".into()))
+                        .build(),
+                ),
+                false => builder,
+            };
             builder.setup(|_| {
                 println!("setup: ran");
                 Ok(())
@@ -370,6 +388,8 @@ struct Run {
     output: Vec<String>,
     errors: String,
     took: Duration,
+    /// Whether the process still ran two seconds after the line that asked for SIGTERM.
+    waited: bool,
 }
 
 impl Run {
@@ -379,8 +399,31 @@ impl Run {
     }
 }
 
+/// Kills the process of a scenario that is left running, so that no window or dialog stays on the screen.
+struct Killed(Child);
+
+impl Drop for Killed {
+    /// Kills and reaps; a process that has ended is left alone.
+    fn drop(&mut self) {
+        // It may have ended already.
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
 /// Runs a scenario in a process of its own. Sends SIGTERM when the line `terminate` is printed.
 fn run(name: &str, address: Option<SocketAddr>, terminate: Option<&str>) -> std::io::Result<Run> {
+    run_in(name, address, terminate, &[])
+}
+
+/// Like [`run`], with variables of the environment set or, for `None`, removed. For a scenario `dialog-..`,
+/// SIGTERM is sent two seconds after the line, when the dialog has had time to open.
+fn run_in(
+    name: &str,
+    address: Option<SocketAddr>,
+    terminate: Option<&str>,
+    environment: &[(&str, Option<&str>)],
+) -> std::io::Result<Run> {
     let started = Instant::now();
     let mut command = Command::new(std::env::current_exe()?);
     command
@@ -393,7 +436,15 @@ fn run(name: &str, address: Option<SocketAddr>, terminate: Option<&str>) -> std:
     if let Some(address) = address {
         command.env(ADDRESS, address.to_string());
     }
-    let mut child = command.spawn()?;
+    for (variable, value) in environment {
+        match value {
+            Some(value) => command.env(variable, value),
+            None => command.env_remove(variable),
+        };
+    }
+    let mut killed = Killed(command.spawn()?);
+    let child = &mut killed.0;
+    let mut waited = false;
     let (lines, printed) = mpsc::channel();
     if let Some(stdout) = child.stdout.take() {
         thread::spawn(move || {
@@ -418,6 +469,10 @@ fn run(name: &str, address: Option<SocketAddr>, terminate: Option<&str>) -> std:
         match printed.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
             Ok(line) => {
                 if terminate == Some(line.as_str()) {
+                    if name.starts_with("dialog-") {
+                        thread::sleep(Duration::from_secs(2));
+                        waited = child.try_wait()?.is_none();
+                    }
                     Command::new("kill")
                         .args(["-TERM", &child.id().to_string()])
                         .status()?;
@@ -438,6 +493,7 @@ fn run(name: &str, address: Option<SocketAddr>, terminate: Option<&str>) -> std:
         output,
         errors: errors.unwrap_or_default(),
         took: started.elapsed(),
+        waited,
     })
 }
 
@@ -578,6 +634,50 @@ fn signal_during_a_blocked_create() -> std::io::Result<(Run, bool)> {
     Ok((run, passed))
 }
 
+/// AP-R36, AP-R38: with the dialog open the process waits, what had started is stopped before, and SIGTERM ends
+/// it with a failure.
+fn dialog_until_sigterm(name: &str) -> std::io::Result<(Run, bool)> {
+    let run = run(name, None, Some("hook: shutdown"))?;
+    let passed = run.waited
+        && run.code == Some(1)
+        && run.errors.contains("the application could not start: ")
+        && run.took < Duration::from_secs(10);
+    Ok((run, passed))
+}
+
+/// The dialog after a failing init hook, before GTK has started.
+fn dialog_after_a_failing_hook() -> std::io::Result<(Run, bool)> {
+    dialog_until_sigterm("dialog-init-fail")
+}
+
+/// A failing `build` of Tauri has started GTK on the main thread, so no dialog could open there: the application
+/// ends at once and does not wait for one.
+fn no_dialog_after_a_failing_build() -> std::io::Result<(Run, bool)> {
+    let run = run("dialog-build", None, None)?;
+    let passed = run.code == Some(1)
+        && hooks_ran(&run)
+        && run.errors.contains("the plugin refused")
+        && run.took < Duration::from_secs(5);
+    Ok((run, passed))
+}
+
+/// AP-R38: SIGTERM ends the dialog also when every worker of the runtime is blocked.
+fn dialog_with_a_blocked_runtime() -> std::io::Result<(Run, bool)> {
+    dialog_until_sigterm("dialog-blocked")
+}
+
+/// AP-R37: without a display, or with one that nobody serves, the application ends at once.
+fn dialog_without_a_display() -> std::io::Result<(Run, bool)> {
+    let none = [("DISPLAY", None), ("WAYLAND_DISPLAY", None)];
+    let dead = [("DISPLAY", Some(":64000")), ("WAYLAND_DISPLAY", None)];
+    let mut last = run_in("dialog-init-fail", None, None, &none)?;
+    if last.code == Some(1) && last.took < Duration::from_secs(5) {
+        last = run_in("dialog-init-fail", None, None, &dead)?;
+    }
+    let passed = last.code == Some(1) && last.took < Duration::from_secs(5);
+    Ok((last, passed))
+}
+
 /// Says whether a window can be opened.
 fn has_display() -> bool {
     !cfg!(target_os = "linux")
@@ -604,6 +704,7 @@ fn main() -> ExitCode {
         ("title_while_closing", title_while_closing),
         ("blocked_runtime", blocked_runtime),
         ("failing_server", failing_server),
+        ("dialog_without_a_display", dialog_without_a_display),
     ];
     if cfg!(unix) {
         scenarios.push(("sigterm", sigterm));
@@ -615,6 +716,15 @@ fn main() -> ExitCode {
         scenarios.push((
             "signal_during_a_blocked_create",
             signal_during_a_blocked_create,
+        ));
+        scenarios.push(("dialog_after_a_failing_hook", dialog_after_a_failing_hook));
+        scenarios.push((
+            "no_dialog_after_a_failing_build",
+            no_dialog_after_a_failing_build,
+        ));
+        scenarios.push((
+            "dialog_with_a_blocked_runtime",
+            dialog_with_a_blocked_runtime,
         ));
     }
     let (total, mut passed, mut failed) = (scenarios.len(), 0, 0);

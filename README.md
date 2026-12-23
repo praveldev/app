@@ -168,7 +168,7 @@ The pages of the application may call every command. A page from another address
 - Not on crates.io.
 - A command answers with JSON: no channels, streams or answers as bytes, and the headers of `invoke` are not read.
 - No TypeScript types are generated.
-- No dialog appears when the application cannot start: the reason goes to stderr and to the log.
+- When the application cannot start, a dialog says only that; the reason goes to stderr and to the log. From a terminal no dialog appears.
 
 The full list is in [the guide](GUIDE.md#not-supported-yet).
 

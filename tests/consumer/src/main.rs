@@ -106,6 +106,8 @@ fn customize(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> 
     configure = |_| println!("configure: ran"),
     tauri = customize,
     listen = "127.0.0.1:0",
+    // The test reads stderr, so a failing start would open a dialog that nobody closes.
+    error_dialog = false,
 )]
 fn main() {
     println!("body: ran");

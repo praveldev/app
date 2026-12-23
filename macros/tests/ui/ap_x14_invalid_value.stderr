@@ -15,3 +15,9 @@ error: expected an address with a port, for example "127.0.0.1:3000"
    |
 13 |     listen = "127.0.0.1",
    |              ^^^^^^^^^^^
+
+error: `error_dialog` must be `true` or `false`
+  --> tests/ui/ap_x14_invalid_value.rs:14:20
+   |
+14 |     error_dialog = "no",
+   |                    ^^^^

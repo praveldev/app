@@ -476,6 +476,7 @@ The signed-in user above is shared by every window, and by HTTP requests when yo
 | `configure = f` | `configure` | Changes the `App` before it starts |
 | `tauri = f` | `tauri` | Changes the builder of Tauri |
 | `listen = "127.0.0.1:3000"` | `listen` | Serves the HTTP routes too |
+| `error_dialog = false` | `error_dialog` | No dialog when the application cannot start |
 | | `shutdown_timeout` | The time running commands get at the end; 10 seconds unless set |
 
 The options are written over the window `main` of `tauri.conf.json`, or a window `main` is added. Other windows of the file stay.
@@ -625,14 +626,14 @@ cargo install tauri-cli --version "^2" --locked
 
 `pravel build --release` with `devUrl` set warns that the program would load its page from that address: use `build desktop`. Build each installer on the system it is for. Only Linux has been tried.
 
-On Windows a release build of the template has no console (`windows_subsystem = "windows"` in `src/main.rs`), so a failure at start would show nothing. This has not been tried.
+On Windows a release build of the template has no console (`windows_subsystem = "windows"` in `src/main.rs`), so of a failure at start the user sees only the [dialog](#lifecycle). This has not been tried.
 
 ## Lifecycle
 
 The order at the start is: `Factory::create`, `configure`, bind of `listen`, init hooks, commands accepted, window. The page never loads before the application is ready. Everything runs on the Tokio runtime of Tauri; do not start your own, and do not call `run` inside one.
 
-- **A failed start**: when a module or an init hook fails, or the port of `listen` is taken, no window opens, `the application could not start: <error>` goes to stderr and to the log, and the exit code is 1. A window or a `setup` of yours that fails makes Tauri panic.
-- **The end**: when the last window closes, or your code calls `exit` on the `AppHandle`, no new command is accepted. Running commands and HTTP requests share one `shutdown_timeout` (10 seconds), then `on_module_destroy`, `before_application_shutdown` and `on_application_shutdown` run. The event loop goes on meanwhile, so a command or a hook can still ask a window something. Then the process ends with the code given to `exit`, and with 1 when a hook or the HTTP server failed.
+- **A failed start**: when a module or an init hook fails, or the port of `listen` is taken, no window opens, `the application could not start: <error>` goes to stderr and to the log, and the exit code is 1. When stderr is not a terminal, as after a click on the icon, a dialog says `<title> could not start.`; the reason is not in it, because it may hold a password or an address. `error_dialog = false` turns the dialog off, for a kiosk or a service that starts the application again. A window or a `setup` of yours that fails makes Tauri panic, without a dialog. On Linux a plugin of Tauri that refuses to start shows none either.
+- **The end**: when the last window closes, or your code calls `exit` on the `AppHandle`, no new command is accepted. Running commands get `shutdown_timeout` (10 seconds), with `listen` open HTTP requests get it once more after them, then `on_module_destroy`, `before_application_shutdown` and `on_application_shutdown` run. The event loop goes on meanwhile, so a command or a hook can still ask a window something. Then the process ends with the code given to `exit`, and with 1 when a hook or the HTTP server failed.
 - **An end without a question**: Cmd+Q on macOS and logoff can end the loop without asking first. The stop then holds the main thread, and a call that asks a window something, such as a getter of the web view, blocks until the time limit ends the process. Neither has been tried.
 - **A limit on hooks**, which the core does not have: the whole stop may take `shutdown_timeout` plus 5 seconds. With `listen` the timeout counts twice, because open HTTP requests are waited for after the commands. Then an error is logged and the process ends with exit code 1.
 - **Signals**: SIGINT and SIGTERM close the windows and take the same path, also while the application starts: the start is then given up, no window opens, and the same time limit applies. On Windows, only Ctrl+C is handled.
@@ -704,5 +705,4 @@ NestJS has no desktop package; these are the differences from NestJS over HTTP a
 - The crate is not on crates.io, and `pravel-cli` 0.1.0 does not know `app`.
 - Answers as bytes, channels, streams and server-sent events to the page, and the headers of `invoke`.
 - Generated TypeScript types, and conversion of `camelCase` names.
-- A dialog when the start fails.
 - Wrappers for menus, tray, dialogs, updater, splash screen and single instance: use the plugins of Tauri through `tauri = ..`.

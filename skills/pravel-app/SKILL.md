@@ -70,6 +70,7 @@ Page: `await window.__TAURI__.core.invoke("cats.create", { name: "Tom" })`, `awa
 | Macro-free | `command("cats.find").params((command_field("id").to::<u64>(),)).handler(Self::find)` |
 | Global pipes, plugins | `configure = |app| ..`, `tauri = |builder| ..` |
 | Serve HTTP too | `listen = "127.0.0.1:3000"` |
+| No dialog when the start fails (kiosk, service) | `error_dialog = false` |
 | Run, installers | `pravel start`, `pravel build desktop` |
 
 ## Rules that are easy to get wrong
@@ -140,4 +141,4 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 | Commands class in `providers` only | List it in `controllers` |
 | `#[tokio::main]` around the window | `run` uses the runtime of Tauri |
 
-Not supported: mobile, answers as bytes, channels, streams, TypeScript types, a dialog on a failed start.
+Not supported: mobile, answers as bytes, channels, streams, TypeScript types.

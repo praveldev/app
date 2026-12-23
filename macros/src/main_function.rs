@@ -178,6 +178,13 @@ fn read_options(arguments: TokenStream, errors: &mut Errors) -> Options {
                     "expected an address with a port, for example \"127.0.0.1:3000\"",
                 ),
             },
+            ("error_dialog", value) => match expression(&value).and_then(read_bool) {
+                Some(shown) => options.calls.push((name, shown)),
+                None => errors.push(
+                    place(&name, &value),
+                    "`error_dialog` must be `true` or `false`",
+                ),
+            },
             ("mobile", _) => errors.push(
                 name,
                 "the target `mobile` is not available yet; this version of pravel-app builds `desktop` only",
@@ -196,8 +203,8 @@ fn read_options(arguments: TokenStream, errors: &mut Errors) -> Options {
             }
             _ => {
                 let message = format!(
-                    "unknown option `{name}`: expected `module`, `title`, `desktop(..)`, `configure`, `tauri` or \
-                     `listen`"
+                    "unknown option `{name}`: expected `module`, `title`, `desktop(..)`, `configure`, `tauri`, \
+                     `listen` or `error_dialog`"
                 );
                 errors.push(name, message);
             }

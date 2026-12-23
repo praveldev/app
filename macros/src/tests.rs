@@ -293,6 +293,7 @@ fn main_becomes_builder_calls() {
         configure = |app| { app.use_global_guards(Auth); },
         tauri = plugins,
         listen = "127.0.0.1:3000",
+        error_dialog = false,
     };
     let item = quote! {
         #[allow(unused)]
@@ -312,6 +313,7 @@ fn main_becomes_builder_calls() {
                 .configure(|app| { app.use_global_guards(Auth); })
                 .tauri(plugins)
                 .listen(::std::net::SocketAddr::from(([127u8, 0u8, 0u8, 1u8], 3000u16)))
+                .error_dialog(false)
                 .run()
         }
     };
@@ -376,6 +378,10 @@ fn mistakes_in_the_options() {
             "the option `width` is given twice",
         ),
         (quote!(module = A, listen = 3000), address),
+        (
+            quote!(module = A, error_dialog),
+            "`error_dialog` must be `true` or `false`",
+        ),
         (quote!(module = A, listen = "localhost:3000"), address),
         (quote!(module = A, listen = "127.0.0.1"), address),
         (

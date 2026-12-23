@@ -1,4 +1,4 @@
-error: unknown option `titel`: expected `module`, `title`, `desktop(..)`, `configure`, `tauri` or `listen`
+error: unknown option `titel`: expected `module`, `title`, `desktop(..)`, `configure`, `tauri`, `listen` or `error_dialog`
   --> tests/ui/ap_x12_unknown_option.rs:12:5
    |
 12 |     titel = "Cats",
