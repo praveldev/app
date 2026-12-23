@@ -1,0 +1,86 @@
+[workspace]
+resolver = "3"
+# The package of this file is a member too. The consumer is an application with `#[pravel_app::main]` and its own files
+# for Tauri, which only a package can have.
+members = ["macros", "tests/consumer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/praveldev/app"
+
+[workspace.dependencies]
+pravel = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel-app-macros = { path = "macros", version = "=0.1.0" }
+proc-macro2 = "1"
+quote = "1"
+serde = "1"
+serde_json = "1"
+syn = { version = "2", features = ["full"] }
+# 2.13 is the first version that the rule about remote pages was checked with (AP-R29).
+tauri = { version = "2.13", default-features = false, features = ["wry", "x11"] }
+tokio = "1.55"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt"] }
+trybuild = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+
+[package]
+name = "pravel-app"
+description = "A pravel application in a desktop window: the page calls handlers with guards, pipes and filters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+keywords = ["desktop", "tauri", "gui", "application", "nestjs"]
+categories = ["gui"]
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["desktop"]
+# The window, on Tauri 2. Without it the crate has no Tauri and needs no system library, which is how tests run.
+desktop = ["dep:tauri"]
+# For the tests of this crate only: the mock runtime of Tauri, when Tauri is there at all.
+__test = ["tauri?/test"]
+
+[dependencies]
+pravel.workspace = true
+pravel-app-macros.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["macros", "net", "rt", "signal", "sync", "time"] }
+tracing.workspace = true
+
+[dev-dependencies]
+pravel-app = { path = ".", default-features = false, features = ["__test"] }
+pravel-testing.workspace = true
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "sync", "time", "io-util"] }
+tracing-subscriber.workspace = true
+
+# A program that opens real windows. It runs its own `main`, because a window must live on the main thread.
+[[test]]
+name = "window"
+path = "tests/window.rs"
+harness = false
+required-features = ["desktop"]

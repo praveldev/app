@@ -1,0 +1,11 @@
+error: a command needs a name: `#[command("find")]`
+  --> tests/ui/ap_x3_no_name.rs:15:5
+   |
+15 |     #[command]
+   |     ^^^^^^^^^^
+
+error: a command needs a name: `#[command("find")]`
+  --> tests/ui/ap_x3_no_name.rs:19:5
+   |
+19 |     #[command()]
+   |     ^^^^^^^^^^^^

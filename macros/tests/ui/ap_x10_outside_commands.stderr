@@ -1,0 +1,15 @@
+error: `#[command]` works only in an `impl` block with `#[commands]`
+  --> tests/ui/ap_x10_outside_commands.rs:13:5
+   |
+13 |     #[command("find")]
+   |     ^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the attribute macro `command` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: `#[command]` works only in an `impl` block with `#[commands]`
+  --> tests/ui/ap_x10_outside_commands.rs:18:1
+   |
+18 | #[command("search")]
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the attribute macro `command` (in Nightly builds, run with -Z macro-backtrace for more info)

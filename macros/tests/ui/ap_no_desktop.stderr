@@ -1,0 +1,13 @@
+error[E0433]: cannot find `main` in `pravel_app`
+  --> tests/ui/ap_no_desktop.rs:10:15
+   |
+10 | #[pravel_app::main(module = AppModule)]
+   |               ^^^^ could not find `main` in `pravel_app`
+   |
+note: found an item that was configured out
+  --> $WORKSPACE/src/lib.rs
+   |
+   | #[cfg(feature = "desktop")]
+   |       ------------------- the item is gated behind the `desktop` feature
+   | pub use pravel_app_macros::main;
+   |                            ^^^^

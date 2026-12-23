@@ -1,0 +1,5 @@
+error: write `#[context]` before this parameter
+  --> tests/ui/ap_x9_context.rs:16:28
+   |
+16 |     async fn find(id: u64, ctx: ExecutionContext) {}
+   |                            ^^^^^^^^^^^^^^^^^^^^^

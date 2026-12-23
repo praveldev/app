@@ -1,0 +1,64 @@
+# The commands of CONTRIBUTING.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The compiler whose messages are recorded in macros/tests/ui.
+  PINNED: "1.100"
+  # What Tauri needs to build and to open a window on Linux.
+  SYSTEM: libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update && sudo apt-get install -y $SYSTEM
+      - run: rustup toolchain install "$PINNED" --profile minimal --component clippy,rustfmt && rustup default "$PINNED"
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo clippy --locked --workspace --all-targets --no-default-features -- -D warnings
+      - run: cargo doc --locked --workspace --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # A skipped compile-fail suite is a failure here.
+      PRAVEL_REQUIRE_UI: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update && sudo apt-get install -y $SYSTEM xvfb xauth
+      # Recorded messages can quote the standard library, hence rust-src.
+      - run: rustup toolchain install "$PINNED" --profile minimal --component rust-src && rustup default "$PINNED"
+      # The test of the windows needs a display.
+      - run: xvfb-run -a cargo test --locked --workspace --all-features
+
+  # Without the window the crate needs no system library.
+  no-default-features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: rustup toolchain install "$PINNED" --profile minimal && rustup default "$PINNED"
+      - run: cargo test --locked --workspace --no-default-features
+
+  stable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update && sudo apt-get install -y $SYSTEM xvfb xauth
+      - run: rustup toolchain install stable --profile minimal --component rust-src && rustup default stable
+      - run: xvfb-run -a cargo test --locked --workspace --all-features

@@ -1,0 +1,17 @@
+error: the name must be a string literal, because it is joined to the prefix at compile time
+  --> tests/ui/ap_x4_not_a_literal.rs:18:15
+   |
+18 |     #[command(FIND)]
+   |               ^^^^
+
+error: the name must be a string literal, because it is joined to the prefix at compile time
+  --> tests/ui/ap_x4_not_a_literal.rs:22:15
+   |
+22 |     #[command(search)]
+   |               ^^^^^^
+
+error: the name must be a string literal, because it is joined to the prefix at compile time
+  --> tests/ui/ap_x4_not_a_literal.rs:30:12
+   |
+30 | #[commands(concat!("do", "gs"))]
+   |            ^^^^^^^^^^^^^^^^^^^

@@ -1,0 +1,11 @@
+error: `#[get]` declares an HTTP route, and `#[commands]` has only commands: put it into a `#[controller]`
+  --> tests/ui/ap_x5_http_route.rs:15:5
+   |
+15 |     #[get(":id")]
+   |     ^^^^^^^^^^^^^
+
+error: `#[post]` declares an HTTP route, and `#[commands]` has only commands: put it into a `#[controller]`
+  --> tests/ui/ap_x5_http_route.rs:20:5
+   |
+20 |     #[pravel::post]
+   |     ^^^^^^^^^^^^^^^

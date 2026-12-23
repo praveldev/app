@@ -1,0 +1,5 @@
+error: the command `cats.find` exists already, in `CatsCommands::find`: give one of them another name
+  --> tests/ui/ap_x2_name_twice.rs:19:15
+   |
+19 |     #[command("find")]
+   |               ^^^^^^

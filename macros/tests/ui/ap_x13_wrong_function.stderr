@@ -1,0 +1,23 @@
+error: `#[pravel_app::main]` belongs on `fn main()` without parameters, `async` or a return type
+  --> tests/ui/ap_x13_wrong_function.rs:11:4
+   |
+11 | fn start() {}
+   |    ^^^^^
+
+error: `#[pravel_app::main]` belongs on `fn main()` without parameters, `async` or a return type
+  --> tests/ui/ap_x13_wrong_function.rs:17:17
+   |
+17 |     pub fn main(count: u8) {}
+   |                 ^^^^^^^^^
+
+error: `#[pravel_app::main]` belongs on `fn main()` without parameters, `async` or a return type
+  --> tests/ui/ap_x13_wrong_function.rs:24:19
+   |
+24 |     pub fn main() -> pravel::Result<()> {
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+
+error: `#[pravel_app::main]` belongs on `fn main()` without parameters, `async` or a return type
+  --> tests/ui/ap_x13_wrong_function.rs:31:1
+   |
+31 | async fn main() {}
+   | ^^^^^

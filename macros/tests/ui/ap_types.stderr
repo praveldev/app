@@ -1,0 +1,215 @@
+error: route parameters are owned: write `String` or another owned type
+  --> tests/ui/ap_types.rs:32:29
+   |
+32 |     async fn borrowed(name: &str) {}
+   |                             ^^^^
+
+error[E0277]: the trait bound `Opaque: serde::de::DeserializeOwned` is not satisfied
+  --> tests/ui/ap_types.rs:20:26
+   |
+20 |     async fn field(data: Opaque) {}
+   |                          ^^^^^^
+   |                          |
+   |                          unsatisfied trait bound
+   |                          required by a bound introduced by this call
+   |
+help: the trait `for<'de> serde_core::de::Deserialize<'de>` is not implemented for `Opaque`
+  --> tests/ui/ap_types.rs:14:1
+   |
+14 | struct Opaque;
+   | ^^^^^^^^^^^^^
+   = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and $N others
+   = note: required for `Opaque` to implement `serde_core::de::DeserializeOwned`
+note: required by a bound in `CommandArg::<P>::to`
+  --> $WORKSPACE/src/args.rs
+   |
+   | impl<P: PipeTransform<Value, Output = Value>> CommandArg<P> {
+...
+   |     pub fn to<T: DeserializeOwned + Send + 'static>(
+   |                  ^^^^^^^^^^^^^^^^ required by this bound in `CommandArg::<P>::to`
+
+error[E0277]: the trait bound `Opaque: serde::Deserialize<'de>` is not satisfied
+  --> tests/ui/ap_types.rs:20:26
+   |
+16 | #[commands("cats")]
+   | ------------------- in this attribute macro expansion
+...
+20 |     async fn field(data: Opaque) {}
+   |                          ^^^^^^ unsatisfied trait bound
+   |
+help: the trait `for<'de> serde_core::de::Deserialize<'de>` is not implemented for `Opaque`
+  --> tests/ui/ap_types.rs:14:1
+   |
+14 | struct Opaque;
+   | ^^^^^^^^^^^^^
+   = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `Opaque` type
+   = note: for types from other crates check whether the crate offers a `serde` feature flag
+   = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and $N others
+   = note: required for `Opaque` to implement `serde_core::de::DeserializeOwned`
+   = note: required for `DeserializePipe<Opaque>` to implement `PipeTransform`
+   = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `Opaque: serde::Deserialize<'de>` is not satisfied
+   --> tests/ui/ap_types.rs:20:14
+    |
+ 16 | #[commands("cats")]
+    | ------------------- in this attribute macro expansion
+...
+ 20 |     async fn field(data: Opaque) {}
+    |              ^^^^^ unsatisfied trait bound
+    |
+help: the trait `for<'de> serde_core::de::Deserialize<'de>` is not implemented for `Opaque`
+   --> tests/ui/ap_types.rs:14:1
+    |
+ 14 | struct Opaque;
+    | ^^^^^^^^^^^^^
+    = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `Opaque` type
+    = note: for types from other crates check whether the crate offers a `serde` feature flag
+    = help: the following other types implement trait `serde_core::de::Deserialize<'de>`:
+              &'a [u8]
+              &'a std::path::Path
+              &'a str
+              ()
+              (T,)
+              (T0, T1)
+              (T0, T1, T2)
+              (T0, T1, T2, T3)
+            and $N others
+    = note: required for `Opaque` to implement `serde_core::de::DeserializeOwned`
+    = note: required for `DeserializePipe<Opaque>` to implement `PipeTransform`
+    = note: 1 redundant requirement hidden
+    = note: required for `Then<Identity, DeserializePipe<Opaque>>` to implement `PipeTransform`
+    = note: required for `CommandArg<Then<Identity, DeserializePipe<Opaque>>>` to implement `ParamSource`
+    = note: required for `(CommandArg<Then<Identity, DeserializePipe<Opaque>>>,)` to implement `ParamSources`
+note: required by a bound in `RouteBuilder::<(), K>::params`
+   --> $PRAVEL/crates/core/src/route.rs:230:22
+    |
+215 | impl<K: RouteTrigger> RouteBuilder<(), K> {
+...
+230 |     pub fn params<P: ParamSources>(self, params: P) -> RouteBuilder<P, K> {
+    |                      ^^^^^^^^^^^^ required by this bound in `RouteBuilder::<(), K>::params`
+    = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0599]: the method `handler` exists for struct `RouteBuilder<(CommandArg<Then<Identity, DeserializePipe<Opaque>>>,), TransportTrigger>`, but its trait bounds were not satisfied
+  --> tests/ui/ap_types.rs:20:14
+   |
+14 | struct Opaque;
+   | ------------- doesn't satisfy `Opaque: serde_core::de::Deserialize<'de>`
+15 |
+16 | #[commands("cats")]
+   | ------------------- in this attribute macro expansion
+...
+19 |     #[command("field")]
+20 |     async fn field(data: Opaque) {}
+   |              ^^^^^ method cannot be called due to unsatisfied trait bounds
+   |
+   = note: the following trait bounds were not satisfied:
+           `Opaque: serde_core::de::Deserialize<'de>`
+           which is required by `(CommandArg<Then<Identity, DeserializePipe<Opaque>>>,): ParamSources`
+   = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: this parameter receives `i64`, but its type is `std::string::String`
+   --> tests/ui/ap_types.rs:24:54
+    |
+ 16 | #[commands("cats")]
+    | ------------------- in this attribute macro expansion
+...
+ 24 |     async fn pipe(#[payload("id", ParseIntPipe)] id: String) {}
+    |                                                      ^^^^^^ expected `i64`
+    |
+    = help: the trait `pravel::__private::Produces<std::string::String>` is not implemented for `i64`
+    = note: change the type, or end the pipes with one that produces `std::string::String`, such as `DeserializePipe::<std::string::String>::new()`
+note: required by a bound in `pravel::__private::argument`
+   --> $PRAVEL/crates/core/src/__private.rs:271:16
+    |
+269 | pub fn argument<T, S: ParamSource>(source: S) -> S
+270 | where
+271 |     S::Output: Produces<T>,
+    |                ^^^^^^^^^^^ required by this bound in `argument`
+    = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0631]: type mismatch in closure arguments
+   --> tests/ui/ap_types.rs:24:14
+    |
+ 16 | #[commands("cats")]
+    | ------------------- in this attribute macro expansion
+...
+ 24 |     async fn pipe(#[payload("id", ParseIntPipe)] id: String) {}
+    |              ^^^^
+    |              |
+    |              expected due to this
+    |              found signature defined here
+    |
+    = note: expected closure signature `fn(Arc<CatsCommands>, i64) -> _`
+               found closure signature `fn(Arc<CatsCommands>, std::string::String) -> _`
+    = note: required for `{closure@$DIR/tests/ui/ap_types.rs:24:14: 24:18}` to implement `pravel::Handler<CatsCommands, (i64,)>`
+note: required by a bound in `RouteBuilder::<P, K>::handler`
+   --> $PRAVEL/crates/core/src/route.rs:311:38
+    |
+243 | impl<P: ParamSources, K: RouteTrigger> RouteBuilder<P, K> {
+...
+311 |     pub fn handler<C: Controller, F: Handler<C, P::Output>>(self, handler: F) -> Route<C> {
+    |                                      ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RouteBuilder::<P, K>::handler`
+    = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: this parameter receives `Vec<u8>`, but its type is `std::string::String`
+   --> tests/ui/ap_types.rs:28:53
+    |
+ 16 | #[commands("cats")]
+    | ------------------- in this attribute macro expansion
+...
+ 28 |     async fn bytes(#[custom(command_bytes())] data: String) {}
+    |                                                     ^^^^^^ expected `Vec<u8>`
+    |
+    = help: the trait `pravel::__private::Produces<std::string::String>` is not implemented for `Vec<u8>`
+    = note: change the type, or end the pipes with one that produces `std::string::String`, such as `DeserializePipe::<std::string::String>::new()`
+note: required by a bound in `pravel::__private::argument`
+   --> $PRAVEL/crates/core/src/__private.rs:271:16
+    |
+269 | pub fn argument<T, S: ParamSource>(source: S) -> S
+270 | where
+271 |     S::Output: Produces<T>,
+    |                ^^^^^^^^^^^ required by this bound in `argument`
+    = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0631]: type mismatch in closure arguments
+   --> tests/ui/ap_types.rs:28:14
+    |
+ 16 | #[commands("cats")]
+    | ------------------- in this attribute macro expansion
+...
+ 28 |     async fn bytes(#[custom(command_bytes())] data: String) {}
+    |              ^^^^^
+    |              |
+    |              expected due to this
+    |              found signature defined here
+    |
+    = note: expected closure signature `fn(Arc<CatsCommands>, Vec<u8>) -> _`
+               found closure signature `fn(Arc<CatsCommands>, std::string::String) -> _`
+    = note: required for `{closure@$DIR/tests/ui/ap_types.rs:28:14: 28:19}` to implement `pravel::Handler<CatsCommands, (Vec<u8>,)>`
+note: required by a bound in `RouteBuilder::<P, K>::handler`
+   --> $PRAVEL/crates/core/src/route.rs:311:38
+    |
+243 | impl<P: ParamSources, K: RouteTrigger> RouteBuilder<P, K> {
+...
+311 |     pub fn handler<C: Controller, F: Handler<C, P::Output>>(self, handler: F) -> Route<C> {
+    |                                      ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RouteBuilder::<P, K>::handler`
+    = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)

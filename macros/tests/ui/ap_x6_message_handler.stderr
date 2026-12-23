@@ -1,0 +1,17 @@
+error: `#[subscribe_message]` declares a WebSocket message, and `#[commands]` has only commands: put it into a `#[gateway]`
+  --> tests/ui/ap_x6_message_handler.rs:15:5
+   |
+15 |     #[subscribe_message("find")]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: `#[message_pattern]` declares a message handler, and `#[commands]` has only commands: put it into a `#[controller]`
+  --> tests/ui/ap_x6_message_handler.rs:19:5
+   |
+19 |     #[message_pattern("find")]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: `#[event_pattern]` declares an event handler, and `#[commands]` has only commands: put it into a `#[controller]`
+  --> tests/ui/ap_x6_message_handler.rs:23:5
+   |
+23 |     #[event_pattern("found")]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^

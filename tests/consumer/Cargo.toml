@@ -1,0 +1,35 @@
+# An application as `pravel add app` makes one, to test `#[pravel_app::main]` and the global API of the page. Both need
+# `build.rs`, `tauri.conf.json` and an icon, which must not be in the package of the library.
+[package]
+name = "pravel-app-consumer"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["desktop"]
+desktop = ["pravel-app/desktop", "dep:tauri"]
+
+[dependencies]
+pravel.workspace = true
+pravel-app = { path = "../..", default-features = false }
+tauri = { workspace = true, optional = true }
+
+[build-dependencies]
+tauri-build = { version = "2", default-features = false }
+
+[[bin]]
+name = "pravel-app-consumer"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+# It has no harness, so that it can say that it is ignored without a display.
+[[test]]
+name = "main_macro"
+path = "tests/main_macro.rs"
+harness = false
+required-features = ["desktop"]

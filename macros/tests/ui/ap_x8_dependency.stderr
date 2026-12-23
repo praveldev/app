@@ -1,0 +1,5 @@
+error: a dependency belongs to `fn constructor(..);`, not to a command
+  --> tests/ui/ap_x8_dependency.rs:20:28
+   |
+20 |     async fn find(id: u64, cats: Arc<CatsService>) {}
+   |                            ^^^^^^^^^^^^^^^^^^^^^^

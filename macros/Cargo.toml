@@ -1,0 +1,30 @@
+[package]
+name = "pravel-app-macros"
+description = "The attributes of pravel-app: a syntax shell over its builders"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../README.md"
+keywords = ["desktop", "tauri", "gui", "application", "nestjs"]
+categories = ["gui"]
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2.workspace = true
+quote.workspace = true
+syn.workspace = true
+
+# `pravel-app` depends on this crate. Without a version, `cargo publish` leaves the dependency out. Without `desktop`,
+# the recorded messages need no system library, and one of them shows what `main` says then.
+[dev-dependencies]
+pravel.workspace = true
+pravel-app = { path = "..", default-features = false }
+serde = { workspace = true, features = ["derive"] }
+trybuild.workspace = true

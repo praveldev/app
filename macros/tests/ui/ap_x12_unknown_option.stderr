@@ -1,0 +1,17 @@
+error: unknown option `titel`: expected `module`, `title`, `desktop(..)`, `configure`, `tauri` or `listen`
+  --> tests/ui/ap_x12_unknown_option.rs:12:5
+   |
+12 |     titel = "Cats",
+   |     ^^^^^
+
+error: the option `title` is given twice
+  --> tests/ui/ap_x12_unknown_option.rs:14:5
+   |
+14 |     title = "Dogs",
+   |     ^^^^^
+
+error: unknown option `depth`: expected `width`, `height` or `resizable`
+  --> tests/ui/ap_x12_unknown_option.rs:15:27
+   |
+15 |     desktop(width = 1024, depth = 3),
+   |                           ^^^^^

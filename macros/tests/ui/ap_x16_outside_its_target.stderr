@@ -1,0 +1,17 @@
+error: write it in the group of its target: `desktop(width = 1024)`
+  --> tests/ui/ap_x16_outside_its_target.rs:10:47
+   |
+10 | #[pravel_app_macros::main(module = AppModule, width = 1024, height = 768, resizable = false)]
+   |                                               ^^^^^
+
+error: write it in the group of its target: `desktop(height = 768)`
+  --> tests/ui/ap_x16_outside_its_target.rs:10:61
+   |
+10 | #[pravel_app_macros::main(module = AppModule, width = 1024, height = 768, resizable = false)]
+   |                                                             ^^^^^^
+
+error: write it in the group of its target: `desktop(resizable = false)`
+  --> tests/ui/ap_x16_outside_its_target.rs:10:75
+   |
+10 | #[pravel_app_macros::main(module = AppModule, width = 1024, height = 768, resizable = false)]
+   |                                                                           ^^^^^^^^^

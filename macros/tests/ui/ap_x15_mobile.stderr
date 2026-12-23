@@ -1,0 +1,5 @@
+error: the target `mobile` is not available yet; this version of pravel-app builds `desktop` only
+  --> tests/ui/ap_x15_mobile.rs:10:47
+   |
+10 | #[pravel_app_macros::main(module = AppModule, mobile(orientation = "portrait"))]
+   |                                               ^^^^^^

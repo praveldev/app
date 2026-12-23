@@ -1,0 +1,29 @@
+error: the command name `a b` is not valid: use ASCII letters, digits, `_` and `-`, in parts joined by `.`
+  --> tests/ui/ap_x1_invalid_name.rs:15:15
+   |
+15 |     #[command("a b")]
+   |               ^^^^^
+
+error: the command name `event|listen` is not valid: use ASCII letters, digits, `_` and `-`, in parts joined by `.`
+  --> tests/ui/ap_x1_invalid_name.rs:19:15
+   |
+19 |     #[command("event|listen")]
+   |               ^^^^^^^^^^^^^^
+
+error: the command name `find.` is not valid: use ASCII letters, digits, `_` and `-`, in parts joined by `.`
+  --> tests/ui/ap_x1_invalid_name.rs:23:15
+   |
+23 |     #[command("find.")]
+   |               ^^^^^^^
+
+error: the command name `` is not valid: use ASCII letters, digits, `_` and `-`, in parts joined by `.`
+  --> tests/ui/ap_x1_invalid_name.rs:27:15
+   |
+27 |     #[command("")]
+   |               ^^
+
+error: the command name `dogs:` is not valid: use ASCII letters, digits, `_` and `-`, in parts joined by `.`
+  --> tests/ui/ap_x1_invalid_name.rs:35:12
+   |
+35 | #[commands("dogs:")]
+   |            ^^^^^^^

@@ -1,0 +1,23 @@
+error: a command has no `#[param]`: use `#[payload]` for the whole payload, or a parameter with the name of the field
+  --> tests/ui/ap_x7_http_source.rs:17:9
+   |
+17 |         #[param("id")] id: u64,
+   |         ^^^^^^^^^^^^^^
+
+error: a command has no `#[query]`: use `#[payload]` for the whole payload, or a parameter with the name of the field
+  --> tests/ui/ap_x7_http_source.rs:18:9
+   |
+18 |         #[query] page: u64,
+   |         ^^^^^^^^
+
+error: a command has no `#[body]`: use `#[payload]` for the whole payload, or a parameter with the name of the field
+  --> tests/ui/ap_x7_http_source.rs:19:9
+   |
+19 |         #[body] dto: String,
+   |         ^^^^^^^
+
+error: a command has no `#[header]`: use `#[payload]` for the whole payload, or a parameter with the name of the field
+  --> tests/ui/ap_x7_http_source.rs:20:9
+   |
+20 |         #[header("x-role")] role: String,
+   |         ^^^^^^^^^^^^^^^^^^^

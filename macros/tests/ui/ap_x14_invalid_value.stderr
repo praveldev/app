@@ -1,0 +1,17 @@
+error: the width must be a positive number
+  --> tests/ui/ap_x14_invalid_value.rs:12:21
+   |
+12 |     desktop(width = -1024, height = 0),
+   |                     ^^^^^
+
+error: the height must be a positive number
+  --> tests/ui/ap_x14_invalid_value.rs:12:37
+   |
+12 |     desktop(width = -1024, height = 0),
+   |                                     ^
+
+error: expected an address with a port, for example "127.0.0.1:3000"
+  --> tests/ui/ap_x14_invalid_value.rs:13:14
+   |
+13 |     listen = "127.0.0.1",
+   |              ^^^^^^^^^^^

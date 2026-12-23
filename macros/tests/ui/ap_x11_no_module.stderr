@@ -1,0 +1,7 @@
+error: name the root module: `#[pravel_app::main(module = AppModule)]`
+  --> tests/ui/ap_x11_no_module.rs:10:1
+   |
+10 | #[pravel_app_macros::main(title = "Cats")]
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: this error originates in the attribute macro `pravel_app_macros::main` (in Nightly builds, run with -Z macro-backtrace for more info)
