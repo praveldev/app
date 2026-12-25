@@ -12,7 +12,7 @@ Tried on Linux only. Windows and macOS never tried. No mobile. Not on crates.io.
 `pravel add app`, today with a CLI built from a checkout of pravel (`pravel-cli` 0.1.0 has no `app`) and `--path <folder of pravel-app>`. `pravel` and `pravel-testing` of the application must come from Git, as `pravel-app` takes them:
 
 ```toml
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
 ```
 
 Linux needs the system packages of Tauri. Installers need `cargo install tauri-cli --version "^2" --locked`.

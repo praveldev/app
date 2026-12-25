@@ -2,6 +2,10 @@
 
 `pravel-app` follows [Semantic Versioning](https://semver.org). Before 1.0, a new minor version may break code, and its entry says what to write instead.
 
+## 0.2.0
+
+- For [pravel](https://github.com/praveldev/pravel) 0.2.0. Nothing else has changed for users.
+
 ## 0.1.0
 
 The first version, for [pravel](https://github.com/praveldev/pravel) 0.1.0. It is not on crates.io. It has been tried on Linux only.

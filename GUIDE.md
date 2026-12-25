@@ -179,10 +179,10 @@ Afterwards, change `identifier` in `tauri.conf.json`: it starts as `com.example.
 
 ```toml
 [dependencies]
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
 
 [dev-dependencies]
-pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
 ```
 
 You need Rust 1.100 or newer. On Linux, Tauri needs system libraries, WebKitGTK among them: install what [its list of prerequisites](https://v2.tauri.app/start/prerequisites/) names for your distribution before the first build. Without them the build fails in a crate of GTK or WebKit.

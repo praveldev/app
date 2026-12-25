@@ -29,10 +29,10 @@ This crate takes pravel from Git, so the application must take `pravel` and `pra
 
 ```toml
 [dependencies]
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
 
 [dev-dependencies]
-pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.1.0" }
+pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
 ```
 
 You need Rust 1.100 or newer and, on Linux, the [system packages of Tauri](https://v2.tauri.app/start/prerequisites/). Then `pravel start` opens the window.
