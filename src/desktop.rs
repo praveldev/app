@@ -166,6 +166,8 @@ impl<M: Module> DesktopApp<M> {
     /// ends the process with exit code 1; with [`listen`](Self::listen) the timeout counts twice, once for commands and
     /// once for HTTP requests.
     pub fn run(mut self) -> ExitCode {
+        // This is an entry point of its own: a plain `fn main`, on the runtime of Tauri.
+        pravel::__private::mark_started();
         let package = self.context.package_info().name.clone();
         apply_window(self.context.config_mut(), &self.window, &package);
         let windows = &self.context.config().app.windows;
