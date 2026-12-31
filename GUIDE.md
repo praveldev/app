@@ -4,7 +4,7 @@ This page shows an application with a window in TypeScript, then the same thing 
 
 `pravel-app` runs a pravel application in a desktop window, on [Tauri 2](https://v2.tauri.app). Tauri draws the page with the web view of the system, not with a bundled Chromium, and there is no Node.js: your TypeScript service becomes a Rust provider, and the page stays HTML and JavaScript.
 
-**State:** tried on Linux only. Windows and macOS have never been tried. Mobile is not available. The crate is not on crates.io.
+**State:** used on Linux. On macOS only the window tests of this crate have run, no application of `pravel add app` and no installer. Windows has never been tried. Mobile is not available.
 
 - [A command](#a-command)
 - [Install](#install)
@@ -166,24 +166,9 @@ In a project made with `pravel new`:
 pravel add app
 ```
 
-It adds `pravel-app`, `tauri` and `tauri-build`, the feature `desktop` and a `[[bin]]` that needs it. It writes `build.rs`, `tauri.conf.json`, `capabilities/default.json`, two icons, `ui/index.html`, `ui/app.js`, `src/app_commands.rs` with the command `app.hello`, and a line in `.gitignore`. `src/main.rs` is replaced only when it is the file that `pravel new` wrote; otherwise the command prints what to write. It asks Cargo to resolve the project with the changes, and puts every file back when Cargo refuses. No file of yours is overwritten, and running it again adds only what is missing. When your `Cargo.toml` has `[features]` or a `[[bin]]` already, it prints the lines to add.
+It adds `pravel-app`, `tauri` and `tauri-build`, the feature `desktop` and a `[[bin]]` that needs it. It writes `build.rs`, `tauri.conf.json`, `capabilities/default.json`, two icons, `ui/index.html`, `ui/app.js`, `src/app_commands.rs` with the command `app.hello`, and a line in `.gitignore`. `src/main.rs` is replaced only when it is the file that `pravel new` wrote; otherwise the command prints what to write. It asks Cargo to resolve the project with the changes, and puts every file back when Cargo refuses. No file of yours is overwritten, and running it again adds only what is missing. When your `Cargo.toml` has `[features]` or a `[[bin]]` already, it prints the lines to add. `pravel-app` comes from where your `pravel` does: from crates.io in an ordinary project, in the same version.
 
 Afterwards, change `identifier` in `tauri.conf.json`: it starts as `com.example.<package>`.
-
-**Today `pravel add app` needs two things**, because neither the crate nor a CLI that knows `app` is published:
-
-- a `pravel` command built from a checkout of pravel that has it (`cargo install --locked --path <checkout>/crates/cli`); `pravel-cli` 0.1.0 from crates.io does not,
-- a folder with the repository of `pravel-app`, given with `--path`: `pravel add app --path ../app`.
-
-`pravel-app` takes pravel from Git, and one application must not mix pravel from Git and from crates.io. Before `add`, write:
-
-```toml
-[dependencies]
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-
-[dev-dependencies]
-pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-```
 
 You need Rust 1.100 or newer. On Linux, Tauri needs system libraries, WebKitGTK among them: install what [its list of prerequisites](https://v2.tauri.app/start/prerequisites/) names for your distribution before the first build. Without them the build fails in a crate of GTK or WebKit.
 
@@ -618,7 +603,7 @@ The `[features]` of `Cargo.toml` are `default = ["desktop"]` and `desktop = ["pr
 | `pravel build desktop` | `cargo tauri build`: a release build with installers, and prints where they are |
 | `pravel test` | As before |
 
-These are the commands of a `pravel` built from a checkout, see [Install](#install). `build desktop`, and `start` with `devUrl`, need the tool of Tauri 2:
+`build desktop`, and `start` with `devUrl`, need the tool of Tauri 2:
 
 ```bash
 cargo install tauri-cli --version "^2" --locked
@@ -700,9 +685,8 @@ NestJS has no desktop package; these are the differences from NestJS over HTTP a
 
 ## Not supported yet
 
-- Windows and macOS have never been tried. Linux is the only system it ran on.
+- Windows has never been tried. On macOS the window tests of the crate pass, and nothing else was tried.
 - Mobile: `mobile(..)` in the macro and `pravel build mobile` say that it is not available.
-- The crate is not on crates.io, and `pravel-cli` 0.1.0 does not know `app`.
 - Answers as bytes, channels, streams and server-sent events to the page, and the headers of `invoke`.
 - Generated TypeScript types, and conversion of `camelCase` names.
 - Wrappers for menus, tray, dialogs, updater, splash screen and single instance: use the plugins of Tauri through `tauri = ..`.

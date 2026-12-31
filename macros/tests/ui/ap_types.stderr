@@ -138,11 +138,11 @@ error[E0277]: this parameter receives `i64`, but its type is `std::string::Strin
     = help: the trait `pravel::__private::Produces<std::string::String>` is not implemented for `i64`
     = note: change the type, or end the pipes with one that produces `std::string::String`, such as `DeserializePipe::<std::string::String>::new()`
 note: required by a bound in `pravel::__private::argument`
-   --> $PRAVEL/crates/core/src/__private.rs:271:16
+   --> $PRAVEL/crates/core/src/__private.rs:274:16
     |
-269 | pub fn argument<T, S: ParamSource>(source: S) -> S
-270 | where
-271 |     S::Output: Produces<T>,
+272 | pub fn argument<T, S: ParamSource>(source: S) -> S
+273 | where
+274 |     S::Output: Produces<T>,
     |                ^^^^^^^^^^^ required by this bound in `argument`
     = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
 
@@ -182,11 +182,11 @@ error[E0277]: this parameter receives `Vec<u8>`, but its type is `std::string::S
     = help: the trait `pravel::__private::Produces<std::string::String>` is not implemented for `Vec<u8>`
     = note: change the type, or end the pipes with one that produces `std::string::String`, such as `DeserializePipe::<std::string::String>::new()`
 note: required by a bound in `pravel::__private::argument`
-   --> $PRAVEL/crates/core/src/__private.rs:271:16
+   --> $PRAVEL/crates/core/src/__private.rs:274:16
     |
-269 | pub fn argument<T, S: ParamSource>(source: S) -> S
-270 | where
-271 |     S::Output: Produces<T>,
+272 | pub fn argument<T, S: ParamSource>(source: S) -> S
+273 | where
+274 |     S::Output: Produces<T>,
     |                ^^^^^^^^^^^ required by this bound in `argument`
     = note: this error originates in the attribute macro `::pravel::controller` which comes from the expansion of the attribute macro `commands` (in Nightly builds, run with -Z macro-backtrace for more info)
 

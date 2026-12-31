@@ -8,7 +8,7 @@
 
 `pravel-app` runs a pravel application in a desktop window, on [Tauri 2](https://v2.tauri.app). A call of the page is a handler like any other: guards, interceptors, pipes and filters run for it. NestJS has no counterpart; there you would put the application into Electron and write the bridge by hand.
 
-**State:** tried on Linux only. Windows and macOS have never been tried, mobile is not available, and the crate is not on crates.io. [GUIDE.md](GUIDE.md) is the full documentation.
+**State:** used on Linux. On macOS only its window tests have run. Windows has never been tried, and mobile is not available. [GUIDE.md](GUIDE.md) is the full documentation.
 
 ## Install
 
@@ -18,22 +18,7 @@ In a project made with `pravel new`, the command is:
 pravel add app
 ```
 
-It adds the dependencies and writes `build.rs`, `tauri.conf.json`, a capability, icons, a page in `ui/`, a first command and `src/main.rs`. It overwrites no file of yours.
-
-**Today this needs two things**, because neither the crate nor a CLI that knows `app` is published:
-
-- a `pravel` command built from a checkout of pravel that has it (`cargo install --locked --path <checkout>/crates/cli`); `pravel-cli` 0.1.0 from crates.io does not,
-- a folder with this repository, given with `--path`: `pravel add app --path ../app`.
-
-This crate takes pravel from Git, so the application must take `pravel` and `pravel-testing` from the same source. Before `add`, write them in `Cargo.toml` as:
-
-```toml
-[dependencies]
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-
-[dev-dependencies]
-pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-```
+It adds the dependencies and writes `build.rs`, `tauri.conf.json`, a capability, icons, a page in `ui/`, a first command and `src/main.rs`. It overwrites no file of yours. `pravel-app` comes from crates.io, in the version of your `pravel`.
 
 You need Rust 1.100 or newer and, on Linux, the [system packages of Tauri](https://v2.tauri.app/start/prerequisites/). Then `pravel start` opens the window.
 
@@ -163,9 +148,8 @@ The pages of the application may call every command. A page from another address
 
 ## Limits
 
-- Tried on Linux only. Windows and macOS have never been tried.
+- Used on Linux only. On macOS its window tests pass; Windows has never been tried.
 - No mobile.
-- Not on crates.io.
 - A command answers with JSON: no channels, streams or answers as bytes, and the headers of `invoke` are not read.
 - No TypeScript types are generated.
 - When the application cannot start, a dialog says only that; the reason goes to stderr and to the log. From a terminal no dialog appears.

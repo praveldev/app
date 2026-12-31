@@ -650,8 +650,8 @@ fn dialog_after_a_failing_hook() -> std::io::Result<(Run, bool)> {
     dialog_until_sigterm("dialog-init-fail")
 }
 
-/// A failing `build` of Tauri has started GTK on the main thread, so no dialog could open there: the application
-/// ends at once and does not wait for one.
+/// On Linux, a failing `build` of Tauri has started GTK on the main thread, so no dialog could open there: the
+/// application ends at once and does not wait for one.
 fn no_dialog_after_a_failing_build() -> std::io::Result<(Run, bool)> {
     let run = run("dialog-build", None, None)?;
     let passed = run.code == Some(1)
@@ -661,12 +661,19 @@ fn no_dialog_after_a_failing_build() -> std::io::Result<(Run, bool)> {
     Ok((run, passed))
 }
 
+/// AP-R36, on macOS: the dialog also opens after a failing `build` of Tauri.
+fn dialog_after_a_failing_build() -> std::io::Result<(Run, bool)> {
+    let (run, passed) = dialog_until_sigterm("dialog-build")?;
+    let passed = passed && run.errors.contains("the plugin refused");
+    Ok((run, passed))
+}
+
 /// AP-R38: SIGTERM ends the dialog also when every worker of the runtime is blocked.
 fn dialog_with_a_blocked_runtime() -> std::io::Result<(Run, bool)> {
     dialog_until_sigterm("dialog-blocked")
 }
 
-/// AP-R37: without a display, or with one that nobody serves, the application ends at once.
+/// AP-R37, on Linux: without a display, or with one that nobody serves, the application ends at once.
 fn dialog_without_a_display() -> std::io::Result<(Run, bool)> {
     let none = [("DISPLAY", None), ("WAYLAND_DISPLAY", None)];
     let dead = [("DISPLAY", Some(":64000")), ("WAYLAND_DISPLAY", None)];
@@ -704,8 +711,18 @@ fn main() -> ExitCode {
         ("title_while_closing", title_while_closing),
         ("blocked_runtime", blocked_runtime),
         ("failing_server", failing_server),
-        ("dialog_without_a_display", dialog_without_a_display),
     ];
+    // Elsewhere the dialog opens in both, and waits for someone to close it.
+    if cfg!(all(unix, not(target_os = "macos"))) {
+        scenarios.push(("dialog_without_a_display", dialog_without_a_display));
+        scenarios.push((
+            "no_dialog_after_a_failing_build",
+            no_dialog_after_a_failing_build,
+        ));
+    }
+    if cfg!(target_os = "macos") {
+        scenarios.push(("dialog_after_a_failing_build", dialog_after_a_failing_build));
+    }
     if cfg!(unix) {
         scenarios.push(("sigterm", sigterm));
         scenarios.push(("signal_during_start", signal_during_start));
@@ -718,10 +735,6 @@ fn main() -> ExitCode {
             signal_during_a_blocked_create,
         ));
         scenarios.push(("dialog_after_a_failing_hook", dialog_after_a_failing_hook));
-        scenarios.push((
-            "no_dialog_after_a_failing_build",
-            no_dialog_after_a_failing_build,
-        ));
         scenarios.push((
             "dialog_with_a_blocked_runtime",
             dialog_with_a_blocked_runtime,

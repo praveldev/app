@@ -5,15 +5,11 @@ description: "A desktop window (Tauri 2) for a Pravel (Rust) application, where 
 
 # pravel-app
 
-Tried on Linux only. Windows and macOS never tried. No mobile. Not on crates.io.
+Used on Linux; on macOS only its tests have run; Windows never tried. No mobile.
 
 ## Install
 
-`pravel add app`, today with a CLI built from a checkout of pravel (`pravel-cli` 0.1.0 has no `app`) and `--path <folder of pravel-app>`. `pravel` and `pravel-testing` of the application must come from Git, as `pravel-app` takes them:
-
-```toml
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-```
+`pravel add app` adds `pravel-app` from crates.io, in the version of the application's `pravel`, and writes the files of the window.
 
 Linux needs the system packages of Tauri. Installers need `cargo install tauri-cli --version "^2" --locked`.
 

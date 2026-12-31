@@ -2103,7 +2103,7 @@ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 [[package]]
 name = "pravel"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "pravel-common",
  "pravel-core",
@@ -2154,7 +2154,7 @@ dependencies = [
 [[package]]
 name = "pravel-common"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "bytes",
  "futures-core",
@@ -2171,7 +2171,7 @@ dependencies = [
 [[package]]
 name = "pravel-core"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "http",
  "pravel-common",
@@ -2184,7 +2184,7 @@ dependencies = [
 [[package]]
 name = "pravel-macros"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2194,7 +2194,7 @@ dependencies = [
 [[package]]
 name = "pravel-platform-axum"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "axum",
  "http",
@@ -2210,7 +2210,7 @@ dependencies = [
 [[package]]
 name = "pravel-testing"
 version = "0.2.0"
-source = "git+https://github.com/praveldev/pravel#a87d3aec339b6835d31a991f021f3617214f4a17"
+source = "git+https://github.com/praveldev/pravel#9a7cb97f30977e90a973839515d212fa9d3b4765"
 dependencies = [
  "axum",
  "pravel-common",

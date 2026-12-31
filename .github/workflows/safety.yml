@@ -1,0 +1,40 @@
+# What a push does not show: advisories against the dependencies, their newest versions.
+# The other repositories also compare the public API with crates.io here; add that job once a version of this one is there.
+name: Safety
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safety-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  SYSTEM: libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev
+
+jobs:
+  # Weekly, so that a new advisory does not stop a pull request that has nothing to do with it. An advisory that does
+  # not concern us is listed in `.cargo/audit.toml`, with the reason.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+
+  # What a new application gets: the newest version of every dependency that the manifests allow.
+  newest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update && sudo apt-get install -y $SYSTEM xvfb xauth
+      - run: rustup toolchain install stable --profile minimal --component rust-src && rustup default stable
+      - run: cargo update
+      - run: xvfb-run -a cargo test --workspace --all-features
