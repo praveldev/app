@@ -1,8 +1,11 @@
-# What a push does not show: advisories against the dependencies, their newest versions.
-# The other repositories also compare the public API with crates.io here; add that job once a version of this one is there.
+# What a push does not show: advisories against the dependencies, their newest versions, and a change of the public API
+# that the version number does not announce.
 name: Safety
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -24,6 +27,7 @@ jobs:
   # Weekly, so that a new advisory does not stop a pull request that has nothing to do with it. An advisory that does
   # not concern us is listed in `.cargo/audit.toml`, with the reason.
   audit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -33,6 +37,7 @@ jobs:
 
   # What a new application gets: the newest version of every dependency that the manifests allow.
   newest:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -40,3 +45,14 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rust-src && rustup default stable
       - run: cargo update
       - run: xvfb-run -a cargo test --workspace --all-features
+
+  # Against the version on crates.io. A breaking change passes once the version is raised.
+  semver:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - run: sudo apt-get update && sudo apt-get install -y $SYSTEM
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: cargo install cargo-semver-checks --locked
+      - run: cargo semver-checks --workspace
