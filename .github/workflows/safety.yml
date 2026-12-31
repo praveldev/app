@@ -16,6 +16,8 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
+  # No session bus: here nothing answers on it, and GTK would wait 25 seconds for that before it opens a window.
+  DBUS_SESSION_BUS_ADDRESS: "disabled:"
   SYSTEM: libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev
 
 jobs:

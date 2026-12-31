@@ -17,6 +17,8 @@ env:
   CARGO_TERM_COLOR: always
   # The compiler whose messages are recorded in macros/tests/ui.
   PINNED: "1.100"
+  # No session bus: here nothing answers on it, and GTK would wait 25 seconds for that before it opens a window.
+  DBUS_SESSION_BUS_ADDRESS: "disabled:"
   # What Tauri needs to build and to open a window on Linux.
   SYSTEM: libwebkit2gtk-4.1-dev build-essential libssl-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev
 
