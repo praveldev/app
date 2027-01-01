@@ -16,6 +16,15 @@ use crate::{
     parameters::{self, shown},
 };
 
+/// The lifecycle hooks, which pravel calls itself. `#[controller]` reads them.
+const LIFECYCLE: [&str; 5] = [
+    "on_module_init",
+    "on_application_bootstrap",
+    "on_module_destroy",
+    "before_application_shutdown",
+    "on_application_shutdown",
+];
+
 /// Largest number of parameters, the size of the tuples `pravel-core` supports.
 const MAX_PARAMS: usize = 8;
 
@@ -123,6 +132,7 @@ fn rewrite_block(block: &mut ItemImpl, prefix: Option<LitStr>, errors: &mut Erro
 /// Rewrites the attributes of a method and its parameters. A method without any is left alone.
 fn rewrite_method(method: &mut ImplItemFn, commands: &mut Block, errors: &mut Errors) {
     let mut is_handler = false;
+    let is_lifecycle = LIFECYCLE.iter().any(|name| method.sig.ident == name);
     // Attributes that need a command, reported when there is none.
     let mut waiting = Vec::new();
     let is_conditional = method.attrs.iter().any(|one| one.path().is_ident("cfg"));
@@ -146,6 +156,13 @@ fn rewrite_method(method: &mut ImplItemFn, commands: &mut Block, errors: &mut Er
             Kind::Command | Kind::Built if method.sig.ident == "new" => {
                 let message = format!(
                     "`new` is the constructor and cannot be a command. Remove `#[{name}]`, or rename the method"
+                );
+                errors.push(&*attribute, message);
+            }
+            Kind::Command | Kind::Built if is_lifecycle => {
+                let hook = &method.sig.ident;
+                let message = format!(
+                    "`{hook}` is a lifecycle hook, which pravel calls itself. Remove `#[{name}]`, or rename the method"
                 );
                 errors.push(&*attribute, message);
             }
@@ -195,7 +212,8 @@ fn rewrite_method(method: &mut ImplItemFn, commands: &mut Block, errors: &mut Er
             ),
         }
     }
-    if !is_handler && errors.0.is_empty() {
+    // `#[controller]` reports what a lifecycle hook cannot have.
+    if !is_handler && !is_lifecycle && errors.0.is_empty() {
         let name = &method.sig.ident;
         let message = format!("`{name}` is not a command. Add `#[command(\"{name}\")]`");
         for attribute in waiting {

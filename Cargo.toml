@@ -5,16 +5,16 @@ resolver = "3"
 members = ["macros", "tests/consumer"]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/praveldev/app"
 
 [workspace.dependencies]
-pravel = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.2.0" }
-pravel-app-macros = { path = "macros", version = "=0.2.0" }
+pravel = { git = "https://github.com/praveldev/pravel", version = "=0.3.0" }
+pravel-testing = { git = "https://github.com/praveldev/pravel", version = "=0.3.0" }
+pravel-app-macros = { path = "macros", version = "=0.3.0" }
 proc-macro2 = "1"
 quote = "1"
 # The dialog of a failed start (AP-R36). `gtk3` is the GTK that Tauri loads already.

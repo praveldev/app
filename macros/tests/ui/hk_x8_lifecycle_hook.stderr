@@ -1,0 +1,11 @@
+error: a lifecycle hook runs without a request. Remove `#[use_guards]`
+  --> tests/ui/hk_x8_lifecycle_hook.rs:15:5
+   |
+15 |     #[use_guards(Deny)]
+   |     ^^^^^^^^^^^^^^^^^^^
+
+error: `on_module_init` is a lifecycle hook, which pravel calls itself. Remove `#[command]`, or rename the method
+ --> tests/ui/hk_x8_lifecycle_hook.rs:9:5
+  |
+9 |     #[command("init")]
+  |     ^^^^^^^^^^^^^^^^^^

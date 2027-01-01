@@ -2,6 +2,13 @@
 
 `pravel-app` follows [Semantic Versioning](https://semver.org). Before 1.0, a new minor version may break code, and its entry says what to write instead.
 
+## 0.3.0
+
+For [pravel](https://github.com/praveldev/pravel) 0.3.0.
+
+- Lifecycle hooks can be methods of the `#[commands]` block, such as `async fn on_module_init() -> Result<()>`. **A method with one of the five names of a hook now runs by itself.** A command with such a name is an error: rename it.
+- The arguments and answers of a command can be declared with `#[interface]`, and `json!` is in the prelude of pravel.
+
 ## 0.2.0
 
 The first version, for [pravel](https://github.com/praveldev/pravel) 0.2.0. It has been used on Linux; on macOS only its tests have run, and Windows has never been tried.

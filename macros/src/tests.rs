@@ -176,6 +176,13 @@ fn mistakes_in_a_block() {
         (
             quote!(
                 #[command("a")]
+                async fn on_module_init() -> Result<()> {}
+            ),
+            "`on_module_init` is a lifecycle hook, which pravel calls itself. Remove `#[command]`, or rename the method",
+        ),
+        (
+            quote!(
+                #[command("a")]
                 fn f(#[payload(ownerId)] id: u64) {}
             ),
             "the name goes in quotes: `#[payload(\"ownerId\")]`",

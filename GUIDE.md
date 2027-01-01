@@ -228,10 +228,9 @@ The second argument of `invoke` is the payload. In `#[commands]`:
 ```rust
 use pravel::prelude::*;
 use pravel_app::{CallerWindow, command_bytes, commands};
-use serde::Deserialize;
 
 /// What the page sends to create a cat.
-#[derive(Deserialize)]
+#[interface(request)]
 pub struct CreateCat {
     pub name: String,
 }
@@ -527,7 +526,6 @@ use std::sync::Arc;
 use pravel::prelude::*;
 use pravel_app::{RunningApp, WindowEmitter, WindowModule, commands};
 use pravel_testing::Test;
-use serde_json::json;
 
 /// Called by the page.
 #[commands("cats")]

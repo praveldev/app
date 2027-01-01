@@ -90,7 +90,6 @@ use std::sync::Arc;
 use pravel::prelude::*;
 use pravel_app::{RunningApp, WindowEmitter, WindowModule, commands};
 use pravel_testing::Test;
-use serde_json::json;
 
 /// Called by the page.
 #[commands("cats")]
